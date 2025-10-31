@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  # MongoDB Service
+  mongo:
+    image: mongo:7.0
+    container_name: booknest-mongodb
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: booknest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    networks:
+      - booknest-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # NestJS Application Service
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: booknest-app
+    restart: always
+    environment:
+      # MongoDB Connection
+      MONGODB_URI: mongodb://admin:admin123@mongo:27017/booknest?authSource=admin
+      
+      # JWT Configuration
+      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
+      JWT_EXPIRATION: 1d
+      
+      # Application Configuration
+      PORT: 3000
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    volumes:
+      # Volume for uploaded images
+      - uploads_data:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - booknest-network
+    command: sh -c "sleep 10 && node dist/main"
+
+# Volumes for persistent data
+volumes:
+  # MongoDB data volume
+  mongodb_data:
+    driver: local
+    name: booknest_mongodb_data
+  
+  # MongoDB config volume
+  mongodb_config:
+    driver: local
+    name: booknest_mongodb_config
+  
+  # Uploads volume for user images
+  uploads_data:
+    driver: local
+    name: booknest_uploads
+
+# Network for service communication
+networks:
+  booknest-network:
+    driver: bridge
+    name: booknest-network

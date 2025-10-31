@@ -1,0 +1,56 @@
+# Node modules
+node_modules/
+npm-debug.log
+
+# Build outputs
+dist/
+build/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git files
+.git/
+.gitignore
+.gitattributes
+
+# Test files
+coverage/
+.nyc_output/
+test/
+*.test.ts
+*.spec.ts
+
+# Documentation
+README.md
+*.md
+!package.json
+
+# Docker files
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Uploads (will be managed by volumes)
+uploads/
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
